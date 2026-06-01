@@ -1,0 +1,139 @@
+ACCESO AL DASHBOARD DE ADMINISTRACIÓN
+======================================
+
+URL del Dashboard: https://dashboard.empresa.com
+
+## Requisitos de acceso
+
+Para acceder al dashboard de administración necesitás:
+1. Una cuenta corporativa activa (@empresa.com)
+2. Rol mínimo: "Viewer" (solo lectura) o "Operator" (interacción)
+3. Estar conectado a la red corporativa o VPN (ver instrucciones de VPN abajo)
+4. MFA configurado en tu cuenta (obligatorio desde enero 2025)
+
+Si no tenés acceso, contactar a soporte@empresa.com con el asunto "Solicitud acceso dashboard".
+
+## Secciones del dashboard y permisos requeridos
+
+### Panel principal (Overview)
+- Rol requerido: Viewer o superior
+- Muestra: métricas generales, usuarios activos, transacciones del día
+- Actualización: en tiempo real (WebSocket)
+
+### Reportes y Analytics
+- Rol requerido: Viewer o superior
+- Exportar reportes a CSV/Excel: requiere Operator
+- Reportes históricos de más de 90 días: requiere Admin
+
+### Gestión de usuarios
+- Ver lista de usuarios: Operator
+- Crear/modificar usuarios: Admin
+- Eliminar usuarios o cambiar roles: Super Admin únicamente
+
+### Configuración del sistema
+- Solo accesible con rol Admin o Super Admin
+- Cambios de configuración requieren confirmación por MFA
+- Los cambios quedan registrados en el log de auditoría
+
+### Logs y auditoría
+- Rol requerido: Admin
+- Retención de logs: 90 días en el dashboard, 1 año en archivo
+
+### Facturación y suscripción
+- Rol requerido: Billing Admin (rol separado, asignado por Super Admin)
+
+## Conexión mediante VPN
+
+El dashboard requiere estar en red corporativa o conectado por VPN.
+
+### Configuración de VPN (Windows)
+1. Descargar el cliente: https://vpn.empresa.com/download/windows
+2. Instalar y abrir el cliente
+3. Servidor: vpn.empresa.com
+4. Protocolo: OpenVPN / IKEv2
+5. Usar credenciales corporativas + código MFA
+
+### Configuración de VPN (macOS/Linux)
+- Instalar Tunnelblick (macOS) o Network Manager (Linux)
+- Importar el archivo de configuración .ovpn disponible en https://vpn.empresa.com/config
+- Autenticarse con usuario corporativo + MFA
+
+### Verificar que la VPN está activa
+Una vez conectado, el ícono en la barra del sistema cambia a verde. También podés verificar visitando https://check.empresa.com desde el navegador.
+
+## Problemas comunes de acceso
+
+### Pantalla en blanco al cargar el dashboard
+Causas posibles:
+1. Problema de caché del navegador → Limpiar caché con Ctrl+Shift+Delete (Windows) o Cmd+Shift+Delete (Mac)
+2. Extensiones del navegador bloqueando scripts → Probar en modo incógnito
+3. VPN no conectada → Reconectar VPN y recargar
+4. Sesión expirada → Cerrar sesión, volver a ingresar
+
+### Carga infinita / spinner que no termina
+- Verificar conexión a internet
+- Revisar status.empresa.com para ver si hay un incidente activo
+- Esperar 2-3 minutos (puede ser un deploy en curso)
+- Si persiste más de 10 minutos, reportar en #incidentes-produccion (Slack)
+
+### "No tienes permisos para ver esta sección"
+- El rol asignado no es suficiente para la sección que querés ver
+- Solicitar el rol adecuado enviando un email a soporte@empresa.com con:
+  * Nombre completo y email corporativo
+  * Sección del dashboard a la que necesitás acceso
+  * Justificación del acceso
+  * Aprobación del jefe directo (en CC)
+
+### El dashboard muestra datos desactualizados
+- Los datos se actualizan cada 5 minutos para la mayoría de métricas
+- Los reportes históricos se regeneran a las 2 AM (zona horaria UTC-3)
+- Si los datos tienen más de 30 minutos de retraso, contactar a operaciones
+
+### Error "Session expired" inmediatamente al ingresar
+Esto ocurre cuando hay desfase de horario entre el cliente y el servidor.
+Solución: sincronizar la hora del dispositivo con un servidor NTP:
+- Windows: Panel de Control > Fecha y hora > Sincronizar ahora
+- Mac: Preferencias > Fecha y hora > Activar "Ajustar fecha y hora automáticamente"
+
+## Compatibilidad de navegadores
+
+| Navegador | Soporte | Versión mínima |
+|-----------|---------|----------------|
+| Chrome | ✅ Recomendado | 110+ |
+| Firefox | ✅ Soportado | 115+ |
+| Edge | ✅ Soportado | 110+ |
+| Safari | ⚠️ Parcial | 16+ |
+| IE / Edge Legacy | ❌ No soportado | - |
+| Opera | ⚠️ Sin garantía | - |
+
+Para la mejor experiencia usar Chrome o Firefox en su versión más reciente.
+
+## Limpiar caché y cookies (paso a paso)
+
+### Chrome
+1. Ctrl + Shift + Delete (o Cmd + Shift + Delete en Mac)
+2. Rango de tiempo: "Todo el tiempo"
+3. Marcar: "Cookies y otros datos de sitios" e "Imágenes y archivos en caché"
+4. Hacer clic en "Borrar datos"
+5. Recargar el dashboard
+
+### Firefox
+1. Ctrl + Shift + Delete
+2. Seleccionar "Todo" en el rango de tiempo
+3. Marcar "Cookies" y "Caché"
+4. Confirmar y recargar
+
+## Solicitud de acceso (proceso formal)
+
+1. El solicitante envía email a soporte@empresa.com con:
+   - Nombre, email, área y cargo
+   - Rol solicitado y justificación
+   - CC al responsable de área para aprobación
+
+2. El responsable de área responde al email aprobando la solicitud
+
+3. El equipo de soporte procesa el acceso en un plazo de 1 día hábil
+
+4. El solicitante recibe confirmación por email cuando el acceso esté listo
+
+Para accesos urgentes (fuera de horario laboral), usar el canal de Slack #solicitudes-acceso-urgente.

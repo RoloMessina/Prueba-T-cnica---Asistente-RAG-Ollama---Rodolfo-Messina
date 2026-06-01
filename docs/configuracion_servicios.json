@@ -1,0 +1,179 @@
+{
+  "version": "2.1.0",
+  "last_updated": "2025-05-01",
+  "services": {
+    "api_gateway": {
+      "name": "API Gateway",
+      "description": "Punto de entrada principal para todas las solicitudes externas",
+      "host": "api.empresa.com",
+      "port": 443,
+      "protocol": "HTTPS",
+      "health_check_endpoint": "/health",
+      "timeout_ms": 30000,
+      "retry_policy": {
+        "max_retries": 3,
+        "backoff_ms": 500,
+        "retry_on": ["502", "503", "504"]
+      },
+      "rate_limiting": {
+        "requests_per_minute": 1000,
+        "burst": 200
+      }
+    },
+    "auth_service": {
+      "name": "Servicio de Autenticación",
+      "description": "Gestiona tokens JWT, sesiones y validación de credenciales",
+      "host": "auth-internal.empresa.local",
+      "port": 8080,
+      "protocol": "HTTP",
+      "health_check_endpoint": "/actuator/health",
+      "timeout_ms": 5000,
+      "jwt_config": {
+        "algorithm": "RS256",
+        "token_ttl_seconds": 3600,
+        "refresh_token_ttl_seconds": 2592000
+      },
+      "dependencies": ["database_primary", "redis_cache"]
+    },
+    "database_primary": {
+      "name": "Base de Datos Principal",
+      "description": "PostgreSQL principal para datos transaccionales",
+      "host": "db-primary.empresa.local",
+      "port": 5432,
+      "engine": "PostgreSQL",
+      "version": "15.4",
+      "database_name": "app_production",
+      "connection_pool": {
+        "min_connections": 5,
+        "max_connections": 50,
+        "connection_timeout_ms": 5000,
+        "idle_timeout_ms": 600000
+      },
+      "backup": {
+        "frequency": "daily",
+        "retention_days": 30,
+        "location": "s3://empresa-backups/postgres/"
+      }
+    },
+    "database_replica": {
+      "name": "Base de Datos Réplica (Solo Lectura)",
+      "description": "Réplica PostgreSQL para consultas de lectura y reportes",
+      "host": "db-replica.empresa.local",
+      "port": 5432,
+      "engine": "PostgreSQL",
+      "version": "15.4",
+      "read_only": true,
+      "replication_lag_alert_seconds": 30
+    },
+    "redis_cache": {
+      "name": "Cache Redis",
+      "description": "Cache en memoria para sesiones, rate limiting y datos frecuentes",
+      "host": "redis.empresa.local",
+      "port": 6379,
+      "protocol": "RESP",
+      "max_memory_mb": 2048,
+      "eviction_policy": "allkeys-lru",
+      "persistence": false,
+      "ttl_defaults": {
+        "session": 28800,
+        "api_response": 300,
+        "user_profile": 3600
+      }
+    },
+    "notification_service": {
+      "name": "Servicio de Notificaciones",
+      "description": "Envío de emails, SMS y notificaciones push",
+      "host": "notifications.empresa.local",
+      "port": 8082,
+      "protocol": "HTTP",
+      "health_check_endpoint": "/ping",
+      "providers": {
+        "email": {
+          "provider": "SendGrid",
+          "from_address": "noreply@empresa.com",
+          "rate_limit_per_hour": 5000
+        },
+        "sms": {
+          "provider": "Twilio",
+          "rate_limit_per_minute": 100
+        }
+      }
+    },
+    "storage_service": {
+      "name": "Servicio de Almacenamiento",
+      "description": "Gestión de archivos y documentos en S3",
+      "provider": "AWS S3",
+      "region": "us-east-1",
+      "buckets": {
+        "uploads": "empresa-uploads-prod",
+        "reports": "empresa-reports-prod",
+        "backups": "empresa-backups"
+      },
+      "max_file_size_mb": 100,
+      "allowed_mime_types": [
+        "image/jpeg",
+        "image/png",
+        "application/pdf",
+        "text/csv",
+        "application/vnd.ms-excel"
+      ]
+    },
+    "worker_service": {
+      "name": "Servicio de Workers (Cola de Tareas)",
+      "description": "Procesamiento asíncrono de tareas pesadas",
+      "queue_backend": "RabbitMQ",
+      "host": "rabbitmq.empresa.local",
+      "port": 5672,
+      "queues": {
+        "high_priority": {
+          "workers": 10,
+          "max_retries": 3
+        },
+        "default": {
+          "workers": 5,
+          "max_retries": 5
+        },
+        "low_priority": {
+          "workers": 2,
+          "max_retries": 10,
+          "delay_seconds": 60
+        }
+      }
+    }
+  },
+  "environments": {
+    "production": {
+      "log_level": "WARNING",
+      "debug_mode": false,
+      "feature_flags": {
+        "new_dashboard": true,
+        "beta_api_v3": false,
+        "maintenance_mode": false
+      }
+    },
+    "staging": {
+      "log_level": "INFO",
+      "debug_mode": false,
+      "feature_flags": {
+        "new_dashboard": true,
+        "beta_api_v3": true,
+        "maintenance_mode": false
+      }
+    },
+    "development": {
+      "log_level": "DEBUG",
+      "debug_mode": true,
+      "feature_flags": {
+        "new_dashboard": true,
+        "beta_api_v3": true,
+        "maintenance_mode": false
+      }
+    }
+  },
+  "monitoring": {
+    "metrics_endpoint": "https://grafana.empresa.com",
+    "alerts_channel": "slack://empresa-workspace/incidentes-produccion",
+    "oncall_email": "oncall@empresa.com",
+    "status_page": "https://status.empresa.com"
+  }
+}

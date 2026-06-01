@@ -1,0 +1,32 @@
+# Variables de entorno (nunca commitear)
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyw
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# ChromaDB datos locales
+chroma_data/
+
+# n8n datos locales
+n8n_data/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

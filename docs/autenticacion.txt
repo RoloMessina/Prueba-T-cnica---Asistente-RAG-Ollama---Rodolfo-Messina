@@ -1,0 +1,84 @@
+GUÍA DE AUTENTICACIÓN Y ACCESO AL SISTEMA
+==========================================
+
+## Problemas comunes de inicio de sesión
+
+### Error: "Credenciales inválidas"
+Si al intentar iniciar sesión aparece el mensaje "Usuario o contraseña incorrectos", verificar:
+1. Que el CAPS LOCK esté desactivado
+2. Que se esté usando el email corporativo (usuario@empresa.com), no el personal
+3. Que la contraseña no haya expirado (las contraseñas expiran cada 90 días)
+
+Si el problema persiste después de 3 intentos fallidos, la cuenta se bloqueará automáticamente por 15 minutos.
+
+### Desbloqueo de cuenta
+Para desbloquear una cuenta bloqueada:
+- Opción 1: Esperar 15 minutos y reintentar
+- Opción 2: Contactar a helpdesk@empresa.com con asunto "Desbloqueo de cuenta"
+- Opción 3: Usar el portal de autoservicio en https://portal.empresa.com/unlock
+
+### Restablecimiento de contraseña
+Para restablecer la contraseña:
+1. Ir a la página de login
+2. Hacer clic en "¿Olvidaste tu contraseña?"
+3. Ingresar el email corporativo
+4. Revisar el correo (puede tardar hasta 5 minutos, revisar carpeta de spam)
+5. El enlace de restablecimiento expira en 30 minutos
+
+Requisitos de la nueva contraseña:
+- Mínimo 12 caracteres
+- Al menos una letra mayúscula
+- Al menos un número
+- Al menos un carácter especial (!@#$%^&*)
+- No puede ser igual a las últimas 5 contraseñas
+
+## Autenticación de Doble Factor (MFA/2FA)
+
+### Configuración inicial de MFA
+1. Descargar la app Google Authenticator o Microsoft Authenticator
+2. En el perfil de usuario, ir a "Seguridad" > "Configurar MFA"
+3. Escanear el código QR con la app
+4. Ingresar el código de 6 dígitos para confirmar
+5. Guardar los códigos de recuperación en un lugar seguro
+
+### MFA no funciona
+Si el código de MFA no es aceptado:
+- Verificar que la hora del dispositivo esté sincronizada (los códigos TOTP dependen del tiempo exacto)
+- El código cambia cada 30 segundos, intentar con el siguiente si está próximo a expirar
+- Si se perdió el dispositivo, usar uno de los códigos de recuperación
+
+### Bypass de emergencia de MFA
+Solo disponible para administradores. Contactar al equipo de seguridad al interno 1234 o security@empresa.com.
+
+## Single Sign-On (SSO)
+
+### Configuración SSO con Google Workspace
+El sistema soporta inicio de sesión con cuentas de Google Workspace corporativas.
+- Solo funciona con dominios autorizados: @empresa.com y @filial.empresa.com
+- Si la cuenta de Google pide permisos adicionales, aceptar todos para el correcto funcionamiento
+- El SSO no está disponible para cuentas externas o de proveedores
+
+### Configuración SSO con Azure AD
+Para organizaciones que usan Microsoft 365:
+1. El administrador debe configurar la app en el portal de Azure AD
+2. Client ID y Tenant ID deben ser configurados en el panel de administración
+3. Los usuarios deben pertenecer al grupo de seguridad "SSO-SoporteApp"
+
+## Sesiones y tokens
+
+### Duración de sesión
+- Sesión normal: 8 horas de inactividad
+- Sesión con "Recordarme": 30 días
+- API tokens: No expiran (revocar manualmente si se comprometen)
+
+### Cierre de sesión forzado
+Un administrador puede cerrar todas las sesiones activas de un usuario desde el panel de administración en: Admin > Usuarios > [seleccionar usuario] > "Cerrar todas las sesiones".
+
+## Roles y permisos básicos
+
+- **Viewer**: Solo lectura de reportes y dashboards
+- **Operator**: Puede ejecutar acciones pero no modificar configuraciones
+- **Admin**: Acceso completo al sistema
+- **Super Admin**: Acceso a configuraciones de seguridad y auditoría
+
+Para solicitar cambio de rol, enviar ticket a soporte con aprobación del jefe directo.
